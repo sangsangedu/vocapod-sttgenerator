@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ko">
+        
+<head>
+    <meta charset="UTF-8">
+    <title>보카팟 말하기 연습 v3.01</title>
+
+    <!-- Chart.js 완전 제거 -->
+    <style>
+        body {
+            background: #FEFEFE;
+            margin: 0;
+            font-family: 'Pretendard', 'Noto Sans KR', Arial, sans-serif;
+        }
+        .top-bar {
+            width: 100vw;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            background: transparent;
+            margin-bottom: 40px;
+        }
+        .top-bar .left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-left: 50px;
+        }
+        .top-bar .back-arrow {
+            width: 16px;
+            height: 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .top-bar .back-arrow-shape {
+            width: 14.5px;
+            height: 8px;
+            border: 2px #373737 solid;
+            border-radius: 2px;
+            transform: rotate(-90deg);
+        }
+        .top-bar .title {
+            color: #373737;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .top-bar .logo {
+            color: #422FE5;
+            font-size: 20px;
+            font-family: 'Jalnan 2', 'Pretendard', sans-serif;
+            font-weight: 400;
+            margin-right: 50px;
+        }
+        .progress-bar-wrap {
+            width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            height: 60px;
+        }
+        .timer {
+            color: #3223AC;
+            font-size: 30px;
+            font-weight: 600;
+            margin-right: 40px;
+            min-width: 110px;
+            text-align: right;
+        }
+        .progress-bar {
+            width: 700px;
+            height: 6px;
+            background: #E9EBF8;
+            border-radius: 3px;
+            margin: 0 40px;
+            position: relative;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            background: #3223AC;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .step-indicator {
+            color: #B4B4B4;
+            font-size: 24px;
+            font-weight: 500;
+            margin-left: 40px;
+            min-width: 70px;
+        }
+        .step-indicator .current {
+            color: #E95D5D;
+        }
+        .main-card {
+            width: 1300px;
+            min-height: 885px;
+            margin: 50px auto 0 auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0px 0px 30px rgba(0,0,0,0.10);
+            position: relative;
+            padding: 0;
+        }
+        .main-card .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 30px 0 30px;
+        }
+        .main-card .header-row .section-title {
+            color: #422FE5;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .main-card .header-row .reset-btn {
+            background: #E9EBF8;
+            color: #422FE5;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid #422FE5;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+        .main-card .subtitle-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 32px;
+        }
+        .main-card .subtitle-row .subtitle-box {
+            background: #E9EBF8;
+            border-radius: 8px;
+            padding: 14px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2A8E16;
+            margin: 0 auto;
+        }
+        .main-card .sentence-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 40px;
+        }
+        .main-card .sentence-row .sentence-box {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px 64px;
+            font-size: 32px;
+            font-weight: 500;
+            color: #373737;
+            box-shadow: none;
+        }
+        .main-card .divider {
+            width: 750px;
+            height: 0px;
+            border-top: 1px solid #B4B4B4;
+            margin: 40px auto 0 auto;
+        }
+        .main-card .feedback-row {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 48px;
+            margin-top: 60px;
+            min-height: 220px;
+        }
+        .main-card .feedback-card {
+            width: 388px;
+            height: 220px;
+            background: #fff;
+            border-radius: 30px;
+            border: 2px solid #D9D9D9;
+            position: absolute;
+            left: 277px;
+            top: 72px;
+            z-index: 1;
+        }
+        .main-card .feedback-card.active {
+            border: 2px solid #422FE5;
+            top: 83px;
+            height: 200px;
+            z-index: 2;
+        }
+        .main-card .feedback-content {
+            position: absolute;
+            left: 50px;
+            top: 30px;
+            width: 300px;
+        }
+        .main-card .feedback-content .label {
+            color: #373737;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        .main-card .feedback-content .repeat-count {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+        .main-card .feedback-content .repeat-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 17px;
+            border: 1px solid #B4B4B4;
+            background: #fff;
+            color: #373737;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .main-card .feedback-content .repeat-btn.active {
+            background: #422FE5;
+            color: #fff;
+            border: 1px solid #422FE5;
+        }
+        .main-card .feedback-content .percent-label {
+            margin-top: 34px;
+            color: #373737;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .main-card .feedback-content .percent-circle {
+            position: relative;
+            width: 94px;
+            height: 94px;
+            margin-top: 10px;
+        }
+        .main-card .feedback-content .percent-bg {
+            position: absolute;
+            width: 94px;
+            height: 94px;
+            border-radius: 50%;
+            background: #D9D9D9;
+            top: 0; left: 0;
+        }
+        .main-card .feedback-content .percent-fg {
+            position: absolute;
+            width: 94px;
+            height: 94px;
+            border-radius: 50%;
+            background: conic-gradient(#422FE5 0% 85%, #D9D9D9 85% 100%);
+            top: 0; left: 0;
+            z-index: 1;
+        }
+        .main-card .feedback-content .percent-text {
+            position: absolute;
+            width: 94px;
+            height: 94px;
+            top: 0; left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 2;
+            color: #422FE5;
+            font-size: 22.86px;
+            font-weight: 600;
+        }
+        .main-card .word-feedback {
+            display: flex;
+            flex-direction: row;
+            gap: 90px;
+            position: absolute;
+            left: 277px;
+            top: 217px;
+        }
+        .main-card .word-feedback .word {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            background: #fff;
+            color: #373737;
+            border: none;
+            transition: all 0.2s;
+        }
+        .main-card .word-feedback .word.correct {
+            color: #2A8E16;
+        }
+        .main-card .word-feedback .word.incorrect {
+            color: #E95D5D;
+        }
+        .main-card .rms-graph {
+            position: absolute;
+            left: 248px;
+            top: 52px;
+            width: 445px;
+            height: 159px;
+            border-radius: 10px;
+            border: 2px solid #D9D9D9;
+            background: #fff;
+            z-index: 0;
+        }
+        .main-card .rms-graph.active {
+            border: 2px solid #422FE5;
+            top: 83px;
+            height: 95px;
+        }
+        .main-card .rms-canvas {
+            position: absolute;
+            left: 277px;
+            top: 83px;
+            width: 388px;
+            height: 95px;
+            z-index: 3;
+        }
+        .main-card .nav-btns {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0 30px 0 30px;
+            position: absolute;
+            left: 0;
+            bottom: 40px;
+            width: 100%;
+        }
+        .nav-btns:hover {
+            background: #E9EBF8;
+            box-shadow: 0 2px 8px rgba(66,47,229,0.04);
+        }
+        .main-card .nav-btns .nav-btn {
+            min-width: 180px;
+            font-size: 16px;
+            font-weight: 600;
+            padding: 16px 30px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+        }
+        .main-card .nav-btns .nav-btn.prev {
+            background: #B5B6BC;
+            color: #fff;
+        }
+        .main-card .nav-btns .nav-btn.next {
+            background: #422FE5;
+            color: #fff;
+        }
+        .main-card .nav-btns .nav-btn.recording {
+            background: #fbbf24;
+            color: #fff;
+        }
+        .main-card .nav-btns .nav-btn.reset {
+            background: #E9EBF8;
+            color: #422FE5;
+            border: 1px solid #422FE5;
+        }
+        .main-card .recognized-text {
+            text-align: center;
+            margin-top: 12px;
+            color: #888;
+            font-size: 0.98rem;
+        }
+
+        #resetBtn:hover {
+            background: #E9EBF8;
+            color: #422FE5;
+            border: 1.5px solid #422FE5;
+        }
+    </style>
+</head>
+<!-- 초기 오버레이 모달 -->
+        <div id="startModal" style="position:fixed;z-index:9999;top:0;left:0;width:100vw;height:100vh;background:rgba(255,255,255,0.96);display:flex;align-items:center;justify-content:center;">
+            <div style="background:#fff;border-radius:18px;box-shadow:0 4px 24px #0002;padding:48px 36px;display:flex;flex-direction:column;align-items:center;">
+                <div style="font-size:2rem;font-weight:700;margin-bottom:24px;color:#3223AC;">영어 발음 연습 시작</div>
+                <button id="startPracticeBtn" style="font-size:1.3rem;padding:16px 40px;border-radius:8px;background:#3223AC;color:#fff;border:none;box-shadow:0 2px 8px #0001;cursor:pointer;font-weight:600;">영어 발음 연습하기</button>
+            </div>
+        </div>
+<body style="margin-top:30px;">
+    <!-- 상단 진행바/타이머/로고/나가기 -->
+    <div style="width:100vw; margin-bottom:40px; position:relative;">
+        <div style="position:absolute; left:32px; top:18px; display:flex; align-items:center; gap:10px; cursor:pointer;" onclick="window.history.back()">
+            <div style="width:14px; height:14px; border-left:2.5px solid #373737; border-bottom:2.5px solid #373737; transform:rotate(45deg);"></div>
+            <span style="color:#373737; font-size:18px; font-weight:600;">나가기</span>
+        </div>
+        <div style="width:60vw; max-width:1100px; height:6px; background:#E9EBF8; border-radius:3px; margin:0 auto; position:relative; top:42px;">
+            <div id="progressBarInner" style="height:100%; background:#3223AC; border-radius:3px; width:0%; transition:width 0.3s;"></div>
+        </div>
+        <div style="position:absolute; left:50%; top:0; transform:translateX(-50%); color:#3223AC; font-size:28px; font-weight:600; letter-spacing:2px;"> <span id="timer">00m 00s</span></div>
+        <div style="position:absolute; right:48px; top:18px; color:#422FE5; font-size:22px; font-family:'Jalnan 2','Pretendard',sans-serif; font-weight:800;">vocapod</div>
+        <div style="position:absolute; right:20vw; top:10px; color:#E95D5D; font-size:20px; font-weight:500; color: #b4b4b4;"><span id="stepNum" style="color: #e95d5d;">1</span>/<span id="stepTotal">10</span></div>
+    </div>
+    <!-- 메인 카드 -->
+    <div style="width:1100px; margin:68px auto 0 auto; background:#fff; border-radius:16px; box-shadow:0 0 30px rgba(0,0,0,0.10); padding:0 0 48px 0; position:relative;">
+        <div style="padding:40px 0 0 0; text-align:left;">
+            <span style="color:#422FE5; font-size:18px; font-weight:600; margin-left:32px;">중등 단문장 Deep Learning</span>
+            <button id="resetBtn" style="float:right; margin-right:32px; background:#fff; color:#422FE5; border:1.5px solid #422FE5; border-radius:8px; font-size:14px; font-weight:600; padding:8px 18px; cursor:pointer;">처음으로</button>
+        </div>
+        <div style="margin-top:32px; display:flex; justify-content:center;">
+            <div style="background:#E9EBF8; border-radius:8px; padding:12px 38px; font-size:18px; font-weight:600; color:#2A8E16;">영어 소리를 3번 이상 따라 하면서 <span style="color:#373737;">맞춰보세요</span></div>
+        </div>
+        <div style="margin-top:88px; text-align:center;">
+            <span id="sentenceItem" style="font-size:32px; font-weight:500; color:#373737;"></span>
+        </div>
+        <div style="margin:36px 0 0 0; width:90%; height:1px; background:#B4B4B4; margin-left:auto; margin-right:auto;"></div>
+        <div id="centerControls">
+            <button id="recordBtn" title="녹음하기">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><ellipse cx="11" cy="11" rx="7" ry="8" stroke="#422FE5" stroke-width="2.2"/><rect x="8.5" y="6" width="5" height="10" rx="2.5" fill="#422FE5"/></svg>
+            </button>
+            <button id="pauseBtn" title="일시정지">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="5" y="5" width="4" height="12" rx="2" fill="#422FE5"/><rect x="13" y="5" width="4" height="12" rx="2" fill="#422FE5"/></svg>
+            </button>
+            <button id="replayBtn" title="다시재생">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 4V1L7 5l4 4V6c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6" stroke="#422FE5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+        <!-- 분석 카드 (실험군 가로형) -->
+        <div id="analysisCard" style="width:720px; margin:88px auto 0 auto; background:#fff; border-radius:16px; box-shadow:0 0 10px rgba(0,0,0,0.13); display:flex; flex-direction:row; align-items:center; padding:32px 36px; gap:36px; position:relative;">
+            <!-- 따라하기/퍼센트 -->
+            <div style="display:flex; flex-direction:column; align-items:center; min-width:140px;">
+                <div style="color:#373737; font-size:15px; font-weight:500; margin-bottom:14px;">따라하기 횟수</div>
+                <div id="repeatBtns" style="display:flex; gap:12px; margin-bottom:32px;">
+                    <div class="repeat-btn" data-repeat="1">1</div>
+                    <div class="repeat-btn" data-repeat="2">2</div>
+                    <div class="repeat-btn" data-repeat="3">3</div>
+                </div>
+                <div style="color:#373737; font-size:15px; font-weight:500; margin-bottom:10px;">발음의 완성도</div>
+                <div style="position:relative; width:94px; height:94px;">
+                    <svg id="percentSvg" width="94" height="94" viewBox="0 0 94 94">
+                        <circle cx="47" cy="47" r="44" stroke="#D9D9D9" stroke-width="7" fill="none" />
+                        <circle id="percentCircle" cx="47" cy="47" r="44" stroke="#422FE5" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="276" transform="rotate(-90 47 47)" />
+                    </svg>
+                    <div id="percentText" style="position:absolute; left:0; top:0; width:94px; height:94px; display:flex; align-items:center; justify-content:center; font-size:26px; color:#422FE5; font-weight:700;">0<span style='font-size:17px;'>%</span></div>
+                </div>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center;">
+                <div style="width:445px; height:160px; background:#fff; border-radius:10px; border:1.5px solid #E9EBF8; box-shadow:0 0 6px rgba(0,0,0,0.04); display:flex; align-items:center; justify-content:center;">
+                    <canvas id="rmsChart" width="320" height="90" style="width:320px; height:90px;"></canvas>
+                </div>
+                <div id="wordFeedback" style="display:flex; flex-direction:row; gap:32px; justify-content:center; margin-top:18px; font-size:17px; font-weight:600;"></div>
+            </div>
+        </div>
+        <div class="nav-btns card-inside" style="margin-top: 20px;">
+            <button class="nav-btn prev" id="prevBtn">이전으로</button>
+            <button class="nav-btn next" id="nextBtn">다음으로</button>
+        </div>
+    </div>
+    <!-- nav-btns: 분석 카드 하단 내부로 이동, 카드 안쪽에 맞게 스타일 조정 -->
+
+    <style>
+    .nav-btns.card-inside {
+        width: 116px;
+        height: 60px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding: 0;
+        position: relative;
+        background: none;
+        box-shadow: none;
+    }
+    .nav-btns.card-inside .nav-btn {
+        min-width: 110px;
+        font-size: 16px;
+        font-weight: 600;
+        padding: 13px 0;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        background: #fff;
+        color: #422FE5;
+        border: 2px solid #E9EBF8;
+        transition: background 0.2s, color 0.2s;
+        box-shadow: 0 2px 8px rgba(66,47,229,0.04);
+    }
+    .nav-btns.card-inside .nav-btn.prev {
+        width: 116px;
+        height: 51px;
+        color: #888;
+        border: 2px solid #E9EBF8;
+        background: #F7F7FB;
+        position: absolute;
+        top: 20px;
+        left: -450px;
+    }
+    .nav-btns.card-inside .nav-btn.next {
+        width: 116px;
+        height: 51px;
+        background: #422FE5;
+        color: #fff;
+        border: 2px solid #422FE5;
+        position: absolute;
+        top: 20px;
+        left: 450px;
+    }
+    .nav-btns.card-inside .nav-btn.recording {
+        background: #fbbf24;
+        color: #fff;
+    }
+    #centerControls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        margin-top: 50px;
+    }
+    #centerControls button:hover {
+        background: #E9EBF8;
+        color: #422FE5;
+        border: 1.5px solid #422FE5;
+    }
+    #centerControls button {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        border: 1.5px solid #422FE5;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    #centerControls button.recording {
+        background: #fbbf24;
+        color: #fff;
+        border: 1.5px solid #fbbf24;
+    }
+    </style>
+
+
+    <div id="summarySection" class="summary-section" style="display:none;">
+        <div class="summary-title">내 자기 점검 결과</div>
+        <div class="summary-list" id="summaryList"></div>
+        <button class="nav-btn" onclick="location.reload()">처음으로</button>
+    </div>
+    <script>
+// 공통 파서: JSON 아니면 상태/본문 앞부분을 포함해 에러로 던짐
+async function parseJsonOrThrow(resp) {
+  const text = await resp.text();
+  const ct = resp.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) {
+    console.error('[Non-JSON]', resp.status, text.slice(0,300));
+    throw new Error(`Non-JSON response (${resp.status})`);
+  }
+  try { return JSON.parse(text); }
+  catch (e) {
+    console.error('[JSON parse fail]', text.slice(0,300));
+    throw new Error('Invalid JSON payload');
+  }
+}
+
+// 상단 기존 변수들 중 일부 교체/추가
+
+// 오디오 언락/대기 플래그
+let audioUnlocked = false;
+let pendingTTSStart = false;
+
+let ttsAudio = null;
+const ttsReady = new Map();         // idx -> boolean
+const ttsGenInFlight = new Map();   // idx -> Promise
+let currentRepeatToken = null;
+let ttsRepeatTimer = null; 
+
+// 한번만 호출되어 오디오를 언락
+function unlockAudioOnce() {
+    if (audioUnlocked) return;
+    const a = new Audio();
+    a.muted = true;
+    a.play().then(() => {
+        a.pause();
+        audioUnlocked = true;
+        if (pendingTTSStart) {
+            pendingTTSStart = false;
+            startTTSRepeat();
+        }
+    }).catch(() => {
+        // 일부 환경에선 muted play도 막힐 수 있어 재시도는 사용자 다음 제스처에 맡깁니다.
+    });
+}
+
+let sentences = [];
+let ttsRmsArr = [];
+let userRmsArr = [];
+let ttsUrlArr = [];                 
+let ttsKeyArr = [];                 // idx -> server key (sha1 12자리)
+
+const API_BASE = "";  // 같은 오리진 상대경로
+
+// per-index 보장형 TTS 생성
+async function ensureTTSGenerated(idx) {
+    if (ttsReady.get(idx)) return;
+    if (ttsGenInFlight.get(idx)) { await ttsGenInFlight.get(idx); return; }
+
+    const p = fetch(`${API_BASE}/generate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: sentences[idx].text })
+    })
+    // .then(r => r.json())
+    .then(r => parseJsonOrThrow(r))
+    .then(data => {
+        if (Array.isArray(data.rms)) ttsRmsArr[idx] = data.rms;
+        if (data.url) {
+            // 서버는 '/static/tts_xxx.wav' 형태로 반환 → 절대 URL로 보정
+            const abs = data.url.startsWith('http') ? data.url : (API_BASE + data.url);
+            ttsUrlArr[idx] = abs;
+        }
+        if (data.key) ttsKeyArr[idx] = data.key;
+        ttsReady.set(idx, true);
+    })
+    .catch(err => { console.error('TTS generate error', err); })
+    .finally(() => { ttsGenInFlight.delete(idx); });
+
+    ttsGenInFlight.set(idx, p);
+    await p;
+}
+
+function playTTS() {
+    if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+    const url = ttsUrlArr[currentSentenceIdx] || `${API_BASE}/static/tts.wav`;
+    ttsAudio = new Audio(url + '?ts=' + Date.now());
+    ttsAudio.play().catch(()=>{});
+}
+
+function startTTSRepeat() {
+    const token = `${currentSentenceIdx}`;
+    if (currentRepeatToken === token) return;
+    currentRepeatToken = token;
+    if (ttsRepeatTimer) clearInterval(ttsRepeatTimer);
+    if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+    playTTS();
+    ttsRepeatTimer = setInterval(() => {
+        if (currentRepeatToken !== token) return;
+        playTTS();
+    }, 7000);
+}
+    // 문장 목록 서버에서 동적 로드
+    let currentSentenceIdx = 0;
+    let totalSteps = 0;
+    let timer = 0;
+    let timerInterval = null;
+
+async function showSentence(idx) {
+        const item = document.getElementById('sentenceItem');
+        if (item) item.textContent = sentences[idx].text;
+        updateProgressBar(idx);
+        updateNavBtns();
+        renderWordFeedback();
+        updatePercentCircle(0);
+        repeatCount = 0;
+        updateRepeatBtns();
+        await ensureTTSGenerated(idx);
+        updateRmsChart();
+        const url = ttsUrlArr[idx] || `${API_BASE}/static/tts.wav`;
+        if (audioUnlocked) {
+            if (!window.__ttsFirstPlayed) {
+                window.__ttsFirstPlayed = true;
+                playTTSWithMutedKick(url + '?ts=' + Date.now());
+            } else {
+                startTTSRepeat();
+            }
+        } else {
+            pendingTTSStart = true;  // 첫 제스처 때 자동 시작
+        }
+}
+// 초회 전용: 무음으로 킥 후 언뮤트
+async function playTTSWithMutedKick(url) {
+    const a = new Audio(url);
+    a.preload = 'auto';
+    a.autoplay = true;
+    a.muted = true;
+    try {
+        await a.play();
+        setTimeout(() => { a.muted = false; }, 80);
+    } catch (err) {
+        console.debug('First play blocked/error:', err && err.name);
+        // 3)로 이어지는 재시도 로직이 아래에서 처리됩니다.
+    }
+    ttsAudio = a;
+    scheduleRepeat(url);
+}
+
+function scheduleRepeat(url) {
+    if (ttsRepeatTimer) clearInterval(ttsRepeatTimer);
+    ttsRepeatTimer = setInterval(() => {
+        if (!ttsAudio) return;
+        const u = url.includes('?ts=') ? url : `${url}?ts=${Date.now()}`;
+        ttsAudio.pause();
+        ttsAudio = new Audio(u);
+        ttsAudio.play().catch(()=>{});
+    }, 7000);
+}
+    function updateProgressBar(idx) {
+        const percent = ((idx + 1) / totalSteps) * 100;
+        const bar = document.getElementById('progressBarInner');
+        if (bar) bar.style.width = percent + '%';
+        const stepNum = document.getElementById('stepNum');
+        if (stepNum) stepNum.textContent = idx + 1;
+        const stepTotal = document.getElementById('stepTotal');
+        if (stepTotal) stepTotal.textContent = totalSteps;
+    }
+    function updateNavBtns() {
+        const nextBtn = document.getElementById('nextBtn');
+        if (nextBtn) nextBtn.textContent = currentSentenceIdx === totalSteps - 1 ? '완료' : '다음으로';
+    }
+    function goToPrevSentence() {
+        // 이전으로 버튼 제거됨
+    }
+    function goToNextSentence() {
+        if (currentSentenceIdx < totalSteps - 1) {
+            currentSentenceIdx++;
+            showSentence(currentSentenceIdx);
+        } else {
+            showSummary();
+        }
+    }
+    function showSummary() {
+        // Stop timer and save session locally. Do NOT redirect to any survey page.
+        clearInterval(timerInterval);
+        const sessionData = {
+            group: 'B',
+            testSentences: sentences.map(s => s.text),
+            ttsRmsArr,
+            userRmsArr,
+            completedAt: new Date().toISOString(),
+            sessionTimeSec: timer
+        };
+        localStorage.setItem('vocapodSession', JSON.stringify(sessionData));
+        // Show local summarySection and populate it with session data
+        const summarySection = document.getElementById('summarySection');
+        const summaryList = document.getElementById('summaryList');
+        if (summaryList) {
+            summaryList.innerHTML = '<pre style="white-space:pre-wrap; font-size:13px;">' +
+                JSON.stringify(sessionData, null, 2) + '</pre>';
+        }
+        if (summarySection) {
+            summarySection.style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+    }
+    function startTimer() {
+        timer = 0;
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timer++;
+            const timerEl = document.getElementById('timer');
+            if (timerEl) timerEl.textContent = formatTime(timer);
+        }, 1000);
+    }
+    function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}m ${s}s`;
+    }
+    // 단어별 정오 색상: recognizedWords, correctArr를 받아서 표시
+    function renderWordFeedback(words = null, correctArr = null) {
+        const feedbackDiv = document.getElementById('wordFeedback');
+        feedbackDiv.innerHTML = '';
+        const targetWords = sentences[currentSentenceIdx].text.split(' ');
+        for (let i = 0; i < targetWords.length; i++) {
+            const wordDiv = document.createElement('div');
+            wordDiv.textContent = targetWords[i].replace(/\W/g, '');
+            wordDiv.style.fontWeight = '600';
+            wordDiv.style.fontSize = '17px';
+            wordDiv.style.minWidth = '36px';
+            wordDiv.style.textAlign = 'center';
+            wordDiv.style.background = 'none';
+            wordDiv.style.padding = '0';
+            if (words && correctArr && words[i] !== undefined) {
+                if (correctArr[i]) {
+                    wordDiv.style.color = '#2A8E16';
+                } else {
+                    wordDiv.style.color = '#E95D5D';
+                }
+            } else {
+                wordDiv.style.color = '#B4B4B4';
+            }
+            feedbackDiv.appendChild(wordDiv);
+        }
+    }
+
+    // 반복횟수(1,2,3) 색상 채우기: 녹음 횟수에 따라
+    let repeatCount = 0;
+    function updateRepeatBtns() {
+        const btns = document.querySelectorAll('.repeat-btn');
+        btns.forEach((btn, idx) => {
+            if (idx < repeatCount) {
+                btn.classList.add('active');
+                btn.style.background = '#422FE5';
+                btn.style.color = '#fff';
+                btn.style.border = '2px solid #422FE5';
+            } else {
+                btn.classList.remove('active');
+                btn.style.background = '#fff';
+                btn.style.color = '#373737';
+                btn.style.border = '2px solid #B4B4B4';
+            }
+        });
+    }
+    function updateRmsChart() {
+        const canvas = document.getElementById('rmsChart');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const ttsRms = ttsRmsArr[currentSentenceIdx] || [];
+        const userRms = userRmsArr[currentSentenceIdx] || [];
+        const maxLen = Math.max(ttsRms.length, userRms.length, 1);
+        // padding
+        const padX = 18, padY = 18;
+        const w = canvas.width - padX * 2;
+        const h = canvas.height - padY * 2;
+        // draw smooth line
+        function drawSmoothLine(data, color, width=2.5, alpha=1) {
+            if (data.length < 2) return;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            for (let i = 0; i < data.length; i++) {
+                const x = padX + (w * i) / (maxLen - 1);
+                const y = padY + h * (1 - Math.max(0, Math.min(1, data[i])));
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+        // draw TTS 기준 (연한 회색)
+        drawSmoothLine(ttsRms, '#B4B4B4', 2.5, 0.7);
+        // draw 사용자 (진한 파랑)
+        drawSmoothLine(userRms, '#3223AC', 2.5, 1);
+    }
+    function updatePercentCircle(percent) {
+        const circle = document.getElementById('percentCircle');
+        const text = document.getElementById('percentText');
+        if (!circle || !text) return;
+        const circumference = 276;
+        const offset = circumference * (1 - percent / 100);
+        circle.setAttribute('stroke-dasharray', circumference);
+        circle.setAttribute('stroke-dashoffset', offset);
+        text.innerHTML = Math.round(percent) + '<span style="font-size:17px;">%</span>';
+    }
+    // recognizeAndAnalyze 내부에서 퍼센트 원형 업데이트 추가
+    // compareWords 함수: 정답, 인식결과 비교 (단어 단위, 대소문자 무시, 구두점 제거)
+    // 단어 비교/정확도 계산은 서버 /evaluate API 에서 수행
+
+    // recognizeAndAnalyze: 인식결과 콘솔 출력, 반복횟수 증가, 단어 피드백, 정확도 표시
+    async function recognizeAndAnalyze() {
+        const recordBtn = document.getElementById('recordBtn');
+        if (ttsRepeatTimer) clearInterval(ttsRepeatTimer);
+        if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+        recordBtn.disabled = true;
+        recordBtn.classList.add('recording');
+        recordBtn.textContent = '녹음 중...';
+        let recognizedText = '';
+        try {
+            recognizedText = await startSpeechRecognition();
+            // 인식결과 콘솔에만 출력
+            console.log('인식결과:', recognizedText);
+            // 오디오 녹음 및 서버 분석 (서버에서 user_rms, tts_rms, similarity 반환)
+            const { user_rms, tts_rms, similarity } = await recordAndAnalyzeAudio();
+            userRmsArr[currentSentenceIdx] = user_rms;
+            ttsRmsArr[currentSentenceIdx] = tts_rms;
+            updateRmsChart();
+            // 서버로 단어 정확도 평가 요청 (/evaluate)
+            try {
+                const evalResp = await fetch(`${API_BASE}/evaluate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sentence: sentences[currentSentenceIdx].text,
+                        recognized: recognizedText
+                    })
+                });
+                // const evalData = await evalResp.json();
+                const evalData = await parseJsonOrThrow(evalResp);
+                if (Array.isArray(evalData.correct)) {
+                    renderWordFeedback(evalData.recognized_words, evalData.correct);
+                    updatePercentCircle(evalData.percent || 0);
+                } else {
+                    // fallback: similarity 기반
+                    updatePercentCircle(similarity * 100);
+                }
+            } catch (_) {
+                updatePercentCircle(similarity * 100);
+            }
+            // 반복횟수 증가
+            repeatCount = Math.min(repeatCount + 1, 3);
+            updateRepeatBtns();
+        } catch (err) {
+            alert('오류: ' + err.message);
+        } finally {
+            recordBtn.disabled = false;
+            recordBtn.classList.remove('recording');
+            recordBtn.textContent = '발음하기';
+            startTTSRepeat();
+        }
+    }
+    function startSpeechRecognition() {
+        return new Promise((resolve, reject) => {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert('이 브라우저는 음성 인식을 지원하지 않습니다.');
+                resolve('');
+                return;
+            }
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            let hasResult = false;
+            recognition.onresult = (event) => {
+                hasResult = true;
+                resolve(event.results[0][0].transcript);
+            };
+            recognition.onerror = (event) => {
+                if (!hasResult) resolve('');
+            };
+            recognition.onend = () => {
+                if (!hasResult) resolve('');
+            };
+            recognition.start();
+            setTimeout(() => {
+                if (!hasResult) recognition.stop();
+            }, 2500);
+        });
+    }
+    async function recordAndAnalyzeAudio() {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mediaRecorder = new MediaRecorder(stream);
+        const chunks = [];
+        return new Promise((resolve, reject) => {
+            mediaRecorder.ondataavailable = e => chunks.push(e.data);
+            mediaRecorder.onstop = async () => {
+                try {
+                    const blob = new Blob(chunks, { type: 'audio/webm' });
+                    const formData = new FormData();
+                    formData.append('audio', blob, 'audio.webm'); // 파일명 부여(확장자 유지)
+                    const key = ttsKeyArr[currentSentenceIdx] || '';
+                    formData.append('tts_key', key);
+
+                    const response = await fetch(`${API_BASE}/analyze_user`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    // const data = await response.json();
+                    const data = await parseJsonOrThrow(response);
+                    if (!Array.isArray(data.user_rms) || !Array.isArray(data.tts_rms) || typeof data.similarity !== 'number') {
+                        throw new Error('유효하지 않은 서버 응답');
+                    }
+                    resolve({ user_rms: data.user_rms, tts_rms: data.tts_rms, similarity: data.similarity });
+                } catch (error) {
+                    reject(error);
+                } finally {
+                    stream.getTracks().forEach(track => track.stop());
+                }
+            };
+            mediaRecorder.start();
+            setTimeout(() => mediaRecorder.stop(), 3000);
+        });
+    }
+
+    // RMS 그래프 업데이트
+    // Chart.js 제거, 커스텀 캔버스 그래프만 사용
+    function updateRmsChart() {
+        const canvas = document.getElementById('rmsChart');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const ttsRms = ttsRmsArr[currentSentenceIdx] || [];
+        const userRms = userRmsArr[currentSentenceIdx] || [];
+        const maxLen = Math.max(ttsRms.length, userRms.length, 1);
+        // padding
+        const padX = 18, padY = 18;
+        const w = canvas.width - padX * 2;
+        const h = canvas.height - padY * 2;
+
+        // draw TTS 기준 (파란색, 굵고 투명도 0.7)
+        function drawSmoothLine(data, color, width=3, alpha=0.7) {
+            if (data.length < 2) return;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            for (let i = 0; i < data.length; i++) {
+                const x = padX + (w * i) / (maxLen - 1);
+                const y = padY + h * (1 - Math.max(0, Math.min(1, data[i])));
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+        drawSmoothLine(ttsRms, '#3223AC', 3.5, 0.85); // 기준: 진한 파랑
+        drawSmoothLine(userRms, '#10b981', 2.5, 0.85); // 사용자: 녹색
+
+        // 범례
+        ctx.save();
+        ctx.font = 'bold 13px Pretendard, Arial';
+        ctx.textBaseline = 'top';
+        // TTS(기준)
+        ctx.strokeStyle = '#3223AC';
+        ctx.lineWidth = 4;
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX + 10, padY + 8);
+        ctx.lineTo(padX + 38, padY + 8);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#3223AC';
+        ctx.fillText('TTS(기준)', padX + 44, padY + 1);
+        // 사용자
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(padX + 120, padY + 8);
+        ctx.lineTo(padX + 148, padY + 8);
+        ctx.stroke();
+        ctx.fillStyle = '#10b981';
+        ctx.fillText('사용자', padX + 154, padY + 1);
+        ctx.restore();
+        // y축 눈금(숫자) 제거됨
+    }
+    // 이벤트 연결
+    window.addEventListener('DOMContentLoaded', async () => {
+        // 모달 버튼 클릭 시 오디오 unlock 및 모달 숨김
+        const modal = document.getElementById('startModal');
+        const btn = document.getElementById('startPracticeBtn');
+        if (btn && modal) {
+            btn.onclick = () => {
+                unlockAudioOnce();
+                modal.style.display = 'none';
+            };
+        }
+        // 페이지 첫 사용자 제스처에 언락 연결 (UI 변경 없음)
+        window.addEventListener('click', unlockAudioOnce, { once: true });
+        window.addEventListener('keydown', unlockAudioOnce, { once: true });
+        window.addEventListener('touchstart', unlockAudioOnce, { once: true });
+        if (window.__vocapodInitDone) return;
+        window.__vocapodInitDone = true;
+        // 따라하기 횟수 버튼 UI: 클릭 이벤트 제거, 스타일만 적용
+        const repeatBtns = document.querySelectorAll('.repeat-btn');
+        repeatBtns.forEach((btn) => {
+            btn.style.width = '36px';
+            btn.style.height = '36px';
+            btn.style.borderRadius = '50%';
+            btn.style.border = '2px solid #B4B4B4';
+            btn.style.background = '#fff';
+            btn.style.color = '#373737';
+            btn.style.fontWeight = '600';
+            btn.style.fontSize = '17px';
+            btn.style.display = 'flex';
+            btn.style.alignItems = 'center';
+            btn.style.justifyContent = 'center';
+            btn.style.cursor = 'default';
+        });
+        // 문장 목록 서버에서 fetch
+        try {
+            const resp = await fetch(`${API_BASE}/sentences`);
+            sentences = await resp.json();
+            totalSteps = sentences.length;
+            ttsRmsArr = Array(totalSteps).fill(null);
+            userRmsArr = Array(totalSteps).fill(null);
+            updatePercentCircle(0);
+            repeatCount = 0;
+            updateRepeatBtns();
+
+            // 첫 문장 자동재생: 반드시 TTS 준비 후 URL로 재생
+            audioUnlocked = true;
+            await ensureTTSGenerated(0);
+            const url = ttsUrlArr[0] || `${API_BASE}/static/tts.wav`;
+            await playTTSWithMutedKick(url + '?ts=' + Date.now());
+            showSentence(0);
+
+            startTimer();
+            document.getElementById('nextBtn').onclick = goToNextSentence;
+            document.getElementById('resetBtn').onclick = () => location.reload();
+            document.getElementById('recordBtn').onclick = recognizeAndAnalyze;
+        } catch (e) {
+            alert('문장 목록을 불러오지 못했습니다. 서버 상태를 확인하세요.');
+        }
+    });
+    </script>
+</body>
+</html>

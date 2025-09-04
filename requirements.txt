@@ -1,0 +1,11 @@
+
+# 필수 서버 패키지
+Flask
+flask-cors
+gTTS
+numpy
+scipy
+imageio-ffmpeg
+
+# 아래는 현재 코드에서 직접 사용하지 않으나, 필요시 주석 해제
+# soundfile
